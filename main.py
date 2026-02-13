@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import pandas as pd
 
@@ -6,6 +7,15 @@ app = FastAPI(
     title="Part Request API",
     description="API to fetch part details from Excel sheet",
     version="1.0.0"
+)
+
+# ✅ CORS Middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # Load Excel once at startup
@@ -32,16 +42,12 @@ def get_part_details(request: PartRequest):
     if filtered.empty:
         raise HTTPException(status_code=404, detail="Part number not found")
 
-    result = filtered.to_dict(orient="records")
-
     return {
         "status": "success",
-        "data": result
+        "data": filtered.to_dict(orient="records")
     }
 
 
 @app.get("/")
 def health_check():
     return {"message": "API is running"}
-
-
